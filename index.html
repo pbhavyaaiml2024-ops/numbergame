@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Number Guessing Game</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px;
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #e94560, #f5a623);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.9rem;
+      margin-bottom: 30px;
+    }
+
+    .difficulty {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 25px;
+    }
+
+    .diff-btn {
+      padding: 8px 18px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .diff-btn:hover, .diff-btn.active {
+      background: #e94560;
+      border-color: #e94560;
+      color: #fff;
+    }
+
+    .range-info {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 20px;
+    }
+
+    .range-info span {
+      color: #f5a623;
+      font-weight: bold;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 14px 18px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.07);
+      color: #fff;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #e94560;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+
+    button#guessBtn {
+      padding: 14px 22px;
+      background: linear-gradient(135deg, #e94560, #f5a623);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button#guessBtn:hover {
+      opacity: 0.9;
+      transform: scale(1.03);
+    }
+
+    button#guessBtn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .message {
+      min-height: 50px;
+      font-size: 1.1rem;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .message.too-low  { background: rgba(52, 152, 219, 0.2); color: #74b9ff; }
+    .message.too-high { background: rgba(231, 76,  60, 0.2);  color: #ff7675; }
+    .message.correct  { background: rgba(46, 213, 115, 0.2);  color: #55efc4; }
+    .message.info     { background: rgba(255,255,255,0.05);    color: rgba(255,255,255,0.6); }
+
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 25px;
+      gap: 10px;
+    }
+
+    .stat-box {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 12px 8px;
+    }
+
+    .stat-box .val {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #f5a623;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.5);
+      margin-top: 2px;
+    }
+
+    .history {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 20px;
+      min-height: 20px;
+      word-break: break-all;
+    }
+
+    .progress-bar {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      height: 6px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e94560, #f5a623);
+      border-radius: 10px;
+      transition: width 0.3s;
+      width: 0%;
+    }
+
+    button#resetBtn {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.7);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button#resetBtn:hover {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+
+    .confetti {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px; height: 10px;
+      top: -10px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="confetti" id="confetti"></div>
+
+<div class="container">
+  <h1>🎯 Guess the Number</h1>
+  <p class="subtitle">Can you find the secret number?</p>
+
+  <div class="difficulty">
+    <button class="diff-btn active" data-max="10"   data-attempts="5">Easy</button>
+    <button class="diff-btn"        data-max="100"  data-attempts="10">Medium</button>
+    <button class="diff-btn"        data-max="1000" data-attempts="15">Hard</button>
+  </div>
+
+  <p class="range-info">Pick a number between <span>1</span> and <span id="maxDisplay">10</span></p>
+
+  <div class="stats">
+    <div class="stat-box">
+      <div class="val" id="attemptsLeft">5</div>
+      <div class="lbl">Attempts Left</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" id="gamesWon">0</div>
+      <div class="lbl">Won</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" id="bestScore">-</div>
+      <div class="lbl">Best Score</div>
+    </div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="message info" id="message">Make your first guess!</div>
+
+  <div class="input-group">
+    <input type="number" id="guessInput" placeholder="Enter your guess..." min="1"/>
+    <button id="guessBtn">Guess</button>
+  </div>
+
+  <div class="history" id="history"></div>
+
+  <button id="resetBtn">🔄 New Game</button>
+</div>
+
+<script>
+  const state = {
+    secret: 0,
+    max: 10,
+    maxAttempts: 5,
+    attemptsLeft: 5,
+    gamesWon: 0,
+    bestScore: null,
+    guesses: [],
+    gameOver: false
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function startGame() {
+    state.secret       = randomInt(1, state.max);
+    state.attemptsLeft = state.maxAttempts;
+    state.guesses      = [];
+    state.gameOver     = false;
+
+    $('guessInput').value   = '';
+    $('guessInput').min     = 1;
+    $('guessInput').max     = state.max;
+    $('guessInput').disabled = false;
+    $('guessBtn').disabled  = false;
+    $('maxDisplay').textContent = state.max;
+
+    updateStats();
+    setMessage('Make your first guess!', 'info');
+    $('history').textContent = '';
+    $('progressFill').style.width = '0%';
+  }
+
+  function updateStats() {
+    $('attemptsLeft').textContent = state.attemptsLeft;
+    $('gamesWon').textContent     = state.gamesWon;
+    $('bestScore').textContent    = state.bestScore !== null ? state.bestScore : '-';
+  }
+
+  function setMessage(text, type) {
+    const el = $('message');
+    el.textContent = text;
+    el.className   = 'message ' + type;
+  }
+
+  function updateHistory() {
+    $('history').textContent = state.guesses.length
+      ? 'Guesses: ' + state.guesses.join(', ')
+      : '';
+  }
+
+  function updateProgress() {
+    const used = state.maxAttempts - state.attemptsLeft;
+    const pct  = (used / state.maxAttempts) * 100;
+    $('progressFill').style.width = pct + '%';
+  }
+
+  function launchConfetti() {
+    const confettiEl = $('confetti');
+    confettiEl.innerHTML = '';
+    const colors = ['#e94560','#f5a623','#55efc4','#74b9ff','#fd79a8','#fdcb6e'];
+    for (let i = 0; i < 80; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.left            = Math.random() * 100 + 'vw';
+      p.style.background      = colors[Math.floor(Math.random() * colors.length)];
+      p.style.borderRadius    = Math.random() > 0.5 ? '50%' : '0';
+      p.style.width           = (Math.random() * 8 + 6) + 'px';
+      p.style.height          = (Math.random() * 8 + 6) + 'px';
+      p.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+      p.style.animationDelay  = (Math.random() * 0.8) + 's';
+      confettiEl.appendChild(p);
+    }
+    setTimeout(() => confettiEl.innerHTML = '', 4000);
+  }
+
+  function handleGuess() {
+    if (state.gameOver) return;
+
+    const val = parseInt($('guessInput').value);
+    if (isNaN(val) || val < 1 || val > state.max) {
+      setMessage(`⚠️ Enter a number between 1 and ${state.max}.`, 'info');
+      return;
+    }
+
+    if (state.guesses.includes(val)) {
+      setMessage(`You already tried ${val}! Try a different number.`, 'info');
+      return;
+    }
+
+    state.guesses.push(val);
+    state.attemptsLeft--;
+    updateHistory();
+    updateProgress();
+
+    if (val === state.secret) {
+      state.gamesWon++;
+      const used = state.maxAttempts - state.attemptsLeft;
+      if (state.bestScore === null || used < state.bestScore) {
+        state.bestScore = used;
+      }
+      updateStats();
+      setMessage(`🎉 Correct! The number was ${state.secret}. You got it in ${used} attempt${used !== 1 ? 's' : ''}!`, 'correct');
+      endGame();
+      launchConfetti();
+    } else if (state.attemptsLeft === 0) {
+      updateStats();
+      setMessage(`💀 Game Over! The secret number was ${state.secret}.`, 'too-high');
+      endGame();
+    } else if (val < state.secret) {
+      setMessage(`📈 Too low! ${state.attemptsLeft} attempt${state.attemptsLeft !== 1 ? 's' : ''} left.`, 'too-low');
+    } else {
+      setMessage(`📉 Too high! ${state.attemptsLeft} attempt${state.attemptsLeft !== 1 ? 's' : ''} left.`, 'too-high');
+    }
+
+    updateStats();
+    $('guessInput').value = '';
+    $('guessInput').focus();
+  }
+
+  function endGame() {
+    state.gameOver = true;
+    $('guessInput').disabled = true;
+    $('guessBtn').disabled   = true;
+    $('progressFill').style.width = '100%';
+  }
+
+  // Difficulty buttons
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.max         = parseInt(btn.dataset.max);
+      state.maxAttempts = parseInt(btn.dataset.attempts);
+      startGame();
+    });
+  });
+
+  $('guessBtn').addEventListener('click', handleGuess);
+
+  $('guessInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleGuess();
+  });
+
+  $('resetBtn').addEventListener('click', startGame);
+
+  // Start
+  startGame();
+</script>
+</body>
+</html>
